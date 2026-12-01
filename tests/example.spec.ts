@@ -110,7 +110,7 @@ test('default state > change amount to 1000 > calculate with mocked backend > mo
   await expect(page.getByTestId('ib-small-loan-calculator-field-monthlyPayment')).toContainText('856.07')
 });
 
-test.only('full flow: loan details > income > decision', async ({ page }) => {
+test('full flow: loan details > income > decision', async ({ page }) => {
   // mock #1 backend response before navigation
   await page.route('**/api/loan-calc?amount=500&period=12', async (route) => {
     await route.fulfill({
