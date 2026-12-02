@@ -151,7 +151,6 @@ test('full flow: loan details > income > decision', async ({ page }) => {
   await page.getByTestId('income-page-input').fill('5000') //
   await page.getByTestId('income-page-submit-button').click();
 
-
   await expect(page.getByTestId('decision-page-title')).toContainText('Loan declined')
   await expect(page.getByTestId('decision-page-text')).toBeVisible()
 
@@ -180,7 +179,6 @@ test('full flow: loan details > income > decision >approved', async ({ page }) =
       }),
     })
   })
-
   await page.goto(URL);
   await page.getByTestId('id-small-loan-calculator-field-calculate').click();
   await expect(page.getByTestId('ib-small-loan-calculator-field-monthlyPayment')).toContainText('42.8');
@@ -200,8 +198,7 @@ test('full flow: loan details > income > decision >approved', async ({ page }) =
 
 
   await expect(page.getByTestId('decision-page-title')).toContainText('Loan approved')
-  await expect(page.getByTestId('decision-page-text')).toBeVisible()
-
+  await expect(page.getByTestId('decision-page-text')).toBeVisible();
 });
 
 test('move amount slider to the middle > amount greater than default', async ({page}) => {
