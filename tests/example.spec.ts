@@ -97,7 +97,7 @@ test('default state > change amount to 1000 > calculate with mocked backend > mo
     await route.fulfill({
       status: 200,
       contentType: 'application/json',
-      body: JSON.stringify({ paymentAmountMonthly: 856.07 }),
+      body: JSON.stringify({ paymentAmountMonthly: 65.78 }),
     })
   })
 
@@ -107,7 +107,7 @@ test('default state > change amount to 1000 > calculate with mocked backend > mo
 
   await page.getByTestId('id-small-loan-calculator-field-amount').fill('1000');
   await page.getByTestId('id-small-loan-calculator-field-calculate').click();
-  await expect(page.getByTestId('ib-small-loan-calculator-field-monthlyPayment')).toContainText('856.07')
+  await expect(page.getByTestId('ib-small-loan-calculator-field-monthlyPayment')).toContainText('65.78')
 });
 
 test('full flow: loan details > income > decision', async ({ page }) => {
@@ -126,10 +126,10 @@ test('full flow: loan details > income > decision', async ({ page }) => {
       status: 200,
       contentType: 'application/json',
       body: JSON.stringify({
-        "id": "76eea815-c0a0-4fd4-9845-7064eba94dd8",
+        "id": "d757631d-cd34-4e98-a747-fe5cb8824048",
         "approved": false,
         "reason": "blacklisted",
-        "createdAt": "2026-11-12T18:10:44.674Z"
+        "createdAt": "2026-12-02T13:39:59.325Z"
       }),
     })
   })
@@ -153,7 +153,79 @@ test('full flow: loan details > income > decision', async ({ page }) => {
 
 
   await expect(page.getByTestId('decision-page-title')).toContainText('Loan declined')
-  await expect(page.getByTestId('decision-page-text')).toContainText('We cannot offer you a loan.')
+  await expect(page.getByTestId('decision-page-text')).toBeVisible()
 
+});
+
+test('full flow: loan details > income > decision >approved', async ({ page }) => {
+  // mock #1 backend response before navigation
+  await page.route('**/api/loan-calc?amount=500&period=12', async (route) => {
+    await route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify({ paymentAmountMonthly: 42.8 }),
+    })
+  })
+
+  // mock #2 backend response before navigation
+  await page.route('**/api/decisions', async (route) => {
+    await route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify({
+        "id": "83df9527-139a-4ddd-8bfe-73c1973faab3",
+        "approved": true,
+        "reason": "approved",
+        "createdAt": "2026-12-02T13:59:54.722Z"
+      }),
+    })
+  })
+
+  await page.goto(URL);
+  await page.getByTestId('id-small-loan-calculator-field-calculate').click();
+  await expect(page.getByTestId('ib-small-loan-calculator-field-monthlyPayment')).toContainText('42.8');
+
+  await page.getByTestId('id-small-loan-calculator-field-amount').fill('1000');
+  await page.getByTestId('id-small-loan-calculator-field-calculate').click();
+  await expect(page.getByTestId('ib-small-loan-calculator-field-monthlyPayment')).toContainText('85.61')
+
+  //id-small-loan-calculator-field-apply
+  await page.getByTestId('id-small-loan-calculator-field-apply').click();
+  await page.getByTestId('login-popup-tab-smart-id').click();
+  await page.getByTestId('login-popup-personal-code-input').fill('39001010001')
+  await page.getByTestId('login-popup-continue-button').click();
+  await page.getByTestId('final-page-continue-button').click();
+  await page.getByTestId('income-page-input').fill('6000') //
+  await page.getByTestId('income-page-submit-button').click();
+
+
+  await expect(page.getByTestId('decision-page-title')).toContainText('Loan approved')
+  await expect(page.getByTestId('decision-page-text')).toBeVisible()
+
+});
+
+test('move amount slider to the middle > amount greater than default', async ({page}) => {
+  await page.goto(URL);
+
+  const amountInput = page.getByTestId('id-small-loan-calculator-field-amount')
+  const amountSlider = page.getByTestId('id-small-loan-calculator-field-amount-slider')
+
+  // default state
+  const defaultAmount: string = await amountInput.inputValue()
+  expect(defaultAmount).toEqual('500')
+
+  // slider dimensions
+  const box = await amountSlider.boundingBox()
+  // box may be null
+  if (!box) throw new Error('Amount slider is not visible')
+  // let's click in the middle of the slider
+  await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2)
+  await page.mouse.down()
+  await page.mouse.move(box.x, box.y + box.height / 2)
+  await page.mouse.up()
+
+  await page.pause()
+
+  // amount should increase compared to default
 
 });

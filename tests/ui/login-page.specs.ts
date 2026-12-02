@@ -48,10 +48,10 @@ test('Check the error messages related to username and login', async ({}) => {
     await expect(loginPage.usernameError).toBeVisible()
     await expect(loginPage.usernameError).toHaveText('Username can only contain letters, spaces, hyphens and apostrophes')
 
-    await loginPage.passwordField.fill('123xyz$%^')
+    await loginPage.passwordField.fill('123xyz$&^')
     await expect(loginPage.loginButton).toBeDisabled()
 
-    await loginPage.userNameField.fill('Gao')
+    await loginPage.userNameField.fill('John')
     await expect(loginPage.loginButton).toBeEnabled()
 
     await loginPage.loginButton.click()
